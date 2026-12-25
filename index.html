@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aplicación web tipo test de los Temas I al VII (423 preguntas): por tema, combinando temas, banco completo, banco de fallos y gráficos por tema en cada test." />
+  <meta name="theme-color" content="#1e293b" />
+  <title>Test Armas · Temas I–VII</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button class="brand" id="btn-logo" type="button" title="Ir al inicio">
+        <span class="brand-badge">D·E</span>
+        <span class="brand-text">
+          <strong>Test Armas</strong>
+          <small>Temas I al VII · 423 preguntas</small>
+        </span>
+      </button>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <button class="nav-btn active" data-view="setup" type="button">Test</button>
+        <button class="nav-btn" data-view="wrong" type="button">Fallos <span class="nav-badge" id="nav-wrong-badge" hidden>0</span></button>
+        <button class="nav-btn" data-view="bank" type="button">Banco</button>
+        <button class="nav-btn" data-view="stats" type="button">Progreso</button>
+      </nav>
+
+      <button class="icon-btn" id="btn-theme" type="button" aria-label="Cambiar modo oscuro o claro" title="Modo oscuro / claro">
+        <span id="theme-icon">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- VISTA 1: CENTRO DE TEST -->
+    <section id="view-setup" class="view active">
+      <div class="hero-card">
+        <div>
+          <h1>Prepara tu test</h1>
+          <p class="muted">Practica tema a tema, combina varios temas o haz las 423 preguntas juntas. Cada test guarda sus gráficos por tema y tus fallos.</p>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <span class="kpi-val" id="kpi-total">423</span>
+            <span class="kpi-lbl">Preguntas</span>
+          </div>
+          <div class="kpi kpi-clickable" id="kpi-wrong-card" title="Abrir banco de fallos">
+            <span class="kpi-val kpi-ko" id="kpi-wrong">0</span>
+            <span class="kpi-lbl">Fallos</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val" id="kpi-acc">—</span>
+            <span class="kpi-lbl">Precisión</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val" id="kpi-tests">0</span>
+            <span class="kpi-lbl">Tests</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso de sesión guardada a medias -->
+      <div class="resume-banner card" id="resume-banner" hidden>
+        <div>
+          <strong>Tienes un test en curso guardado</strong>
+          <p class="muted small" id="resume-banner-info"></p>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-primary btn-sm" id="btn-resume-session" type="button">Continuar test</button>
+          <button class="btn btn-ghost btn-sm danger" id="btn-discard-session" type="button">Descartar</button>
+        </div>
+      </div>
+
+      <!-- Selector principal de 3 modos de test -->
+      <div class="mode-cards" role="tablist" aria-label="Tipo de test">
+        <button class="mode-card active" data-setup-mode="by-topic" role="tab" aria-selected="true" type="button">
+          <span class="mode-icon">01</span>
+          <div class="mode-copy">
+            <strong>Test por tema</strong>
+            <span>Elige uno de los 7 temas (Tema I al VII) de forma individual.</span>
+          </div>
+        </button>
+
+        <button class="mode-card" data-setup-mode="combine" role="tab" aria-selected="false" type="button">
+          <span class="mode-icon">02</span>
+          <div class="mode-copy">
+            <strong>Combinar temas</strong>
+            <span>Mezcla los temas que quieras con reparto proporcional o equitativo.</span>
+          </div>
+        </button>
+
+        <button class="mode-card" data-setup-mode="full-bank" role="tab" aria-selected="false" type="button">
+          <span class="mode-icon">03</span>
+          <div class="mode-copy">
+            <strong>Todo el banco junto</strong>
+            <span>Las 423 preguntas de los Temas I al VII en una sola prueba.</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Panel común de ajustes rápidos (modo estudio/examen, tiempo, barajar, aprobado) -->
+      <div class="card compact-settings">
+        <div class="settings-grid">
+          <div class="field-inline">
+            <label for="opt-mode">Corrección</label>
+            <select id="opt-mode">
+              <option value="study" selected>Estudio (al instante)</option>
+              <option value="exam">Examen (al final)</option>
+            </select>
+          </div>
+          <div class="field-inline">
+            <label for="opt-timer">Temporizador</label>
+            <select id="opt-timer">
+              <option value="0" selected>Sin límite</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+              <option value="90">90 min</option>
+            </select>
+          </div>
+          <div class="field-inline">
+            <label for="opt-pass">Aprobado (%)</label>
+            <input id="opt-pass" type="number" min="1" max="100" value="80" />
+          </div>
+          <label class="check-line compact">
+            <input type="checkbox" id="opt-shuffle-q" checked />
+            <span>Barajar preguntas</span>
+          </label>
+          <label class="check-line compact">
+            <input type="checkbox" id="opt-shuffle-o" />
+            <span>Barajar A/B/C</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- SUBPANEL A: TEST POR TEMA -->
+      <div class="setup-panel active" id="panel-by-topic">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Elige un tema para empezar</h2>
+              <p class="muted small">Cada tarjeta muestra tu precisión acumulada y los fallos pendientes de ese tema.</p>
+            </div>
+            <div class="inline-actions">
+              <label for="topic-count" class="small muted">Preguntas por test:</label>
+              <select id="topic-count" class="select-sm">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="30">30</option>
+                <option value="50">50</option>
+                <option value="all">Todas las del tema</option>
+              </select>
+            </div>
+          </div>
+          <div id="topic-cards-grid" class="topic-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- SUBPANEL B: COMBINAR TEMAS -->
+      <div class="setup-panel" id="panel-combine">
+        <div class="setup-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>Selecciona los temas a combinar</h2>
+              <div class="inline-actions">
+                <button class="btn-link" id="btn-comb-all" type="button">Todos</button>
+                <button class="btn-link" id="btn-comb-none" type="button">Ninguno</button>
+              </div>
+            </div>
+            <div id="combine-topics-list" class="topics-list"></div>
+            <p class="hint" id="combine-pool-info"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Cómo repartir la combinación</h2>
+            </div>
+
+            <div class="field">
+              <label for="comb-source">Origen de preguntas</label>
+              <select id="comb-source">
+                <option value="all" selected>Todas las de los temas elegidos</option>
+                <option value="wrong">Solo falladas pendientes</option>
+                <option value="starred">Solo marcadas con estrella</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="comb-distribution">Tipo de reparto</label>
+              <select id="comb-distribution">
+                <option value="random" selected>Mezcla aleatoria / proporcional</option>
+                <option value="balanced">Equitativo (mismo nº por cada tema)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="comb-count" id="comb-count-label">Nº total de preguntas</label>
+              <select id="comb-count">
+                <option value="10">10 preguntas</option>
+                <option value="20">20 preguntas</option>
+                <option value="30" selected>30 preguntas</option>
+                <option value="50">50 preguntas</option>
+                <option value="100">100 preguntas</option>
+                <option value="all">Todas las disponibles</option>
+              </select>
+            </div>
+
+            <div class="field" id="comb-per-topic-wrap" hidden>
+              <label for="comb-per-topic">Preguntas por cada tema seleccionado</label>
+              <input id="comb-per-topic" type="number" min="1" max="70" value="5" />
+            </div>
+
+            <div class="preview-box" id="combine-preview"></div>
+
+            <button class="btn btn-primary btn-lg" id="btn-start-combine" type="button">Empezar test combinado</button>
+            <p class="form-msg" id="combine-msg" role="alert"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPANEL C: TODO EL BANCO JUNTO -->
+      <div class="setup-panel" id="panel-full-bank">
+        <div class="card full-bank-card">
+          <div class="full-bank-top">
+            <div>
+              <h2>Simulacro con todo el banco de preguntas (Temas I al VII)</h2>
+              <p class="muted">Reúne las <strong>423 preguntas juntas</strong> en un único test. El progreso se guarda automáticamente en cada respuesta para que puedas pausar y continuar cuando quieras.</p>
+            </div>
+            <div class="full-bank-count">
+              <span id="full-bank-num">423</span>
+              <small>preguntas</small>
+            </div>
+          </div>
+
+          <div id="full-bank-breakdown" class="breakdown-chips"></div>
+
+          <div class="full-bank-options">
+            <div class="field-inline">
+              <label for="full-bank-order">Orden</label>
+              <select id="full-bank-order">
+                <option value="shuffled" selected>Mezcladas entre todos los temas</option>
+                <option value="ordered">En orden (Tema I → Tema VII)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-lg" id="btn-start-full-bank" type="button">Empezar las 423 preguntas juntas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: BANCO DE PREGUNTAS FALLADAS -->
+    <section id="view-wrong" class="view">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Banco de preguntas falladas</h2>
+            <p class="muted small">Aquí se guardan automáticamente todas las preguntas que fallas (pendientes y superadas) para que puedas repasarlas o repetirlas en un test.</p>
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-export-wrong-csv" type="button">Exportar CSV</button>
+            <button class="btn btn-ghost btn-sm danger" id="btn-clear-wrong" type="button">Vaciar pendientes</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip wide-kpis">
+          <div class="kpi">
+            <span class="kpi-val kpi-ko" id="wr-kpi-pending">0</span>
+            <span class="kpi-lbl">Pendientes</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val" id="wr-kpi-hist">0</span>
+            <span class="kpi-lbl">Históricas</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val" id="wr-kpi-total-errs">0</span>
+            <span class="kpi-lbl">Fallos acum.</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val kpi-ok" id="wr-kpi-mastered">0</span>
+            <span class="kpi-lbl">Superadas</span>
+          </div>
+        </div>
+
+        <div class="wrong-cta-row">
+          <button class="btn btn-primary" id="btn-test-wrong-pending" type="button">Hacer test de fallos pendientes</button>
+          <button class="btn btn-secondary" id="btn-test-wrong-all" type="button">Test de todos los fallos históricos</button>
+          <select id="wrong-test-mode" class="select-sm" aria-label="Modo de test de fallos">
+            <option value="study" selected>Modo Estudio</option>
+            <option value="exam">Modo Examen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Fallos por tema (pendientes vs superados)</h3>
+        <div id="chart-wrong-topics" class="chart-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="wrong-filters-top">
+          <div class="filter-pills" id="wrong-status-pills">
+            <button class="chip active" data-wstatus="pending" type="button">Pendientes</button>
+            <button class="chip" data-wstatus="all" type="button">Todas las históricas</button>
+            <button class="chip" data-wstatus="mastered" type="button">Superadas</button>
+          </div>
+          <label class="check-line compact">
+            <input type="checkbox" id="wrong-show-answers" checked />
+            <span>Mostrar ✓ OK</span>
+          </label>
+        </div>
+        <div class="bank-controls">
+          <input id="wrong-search" type="search" placeholder="Buscar entre las preguntas falladas..." aria-label="Buscar en fallos" />
+          <select id="wrong-topic" aria-label="Filtrar fallos por tema">
+            <option value="all">Todos los temas</option>
+          </select>
+          <select id="wrong-sort" aria-label="Ordenar fallos">
+            <option value="count">Más falladas primero</option>
+            <option value="recent">Más recientes</option>
+            <option value="order">Orden de tema</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="btn-test-wrong-filtered" type="button">Test de esta lista</button>
+        </div>
+        <p class="muted small" id="wrong-list-count"></p>
+      </div>
+
+      <div id="wrong-list" class="bank-list"></div>
+    </section>
+
+    <!-- VISTA 3: TEST EN CURSO -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-header card">
+        <div class="quiz-meta">
+          <strong id="quiz-progress-text">Pregunta 1 de 20</strong>
+          <span class="pill pill-kind" id="quiz-kind-badge">Test</span>
+          <span class="pill pill-mode" id="quiz-mode-badge">Estudio</span>
+          <span class="pill pill-timer" id="quiz-timer" hidden>00:00</span>
+        </div>
+        <div class="quiz-counters" id="quiz-study-counters">
+          <span class="cnt-ok">✓ <b id="cnt-ok">0</b></span>
+          <span class="cnt-ko">✕ <b id="cnt-ko">0</b></span>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-save-quit" type="button">Guardar y salir</button>
+          <button class="btn btn-ghost btn-sm danger" id="btn-quit-quiz" type="button">Salir</button>
+        </div>
+      </div>
+
+      <div class="progress-bar" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <article class="card question-card">
+        <div class="q-top">
+          <div class="q-tags">
+            <span class="tag tag-tema" id="q-tema">Tema I</span>
+            <span class="tag" id="q-id">T1-P01</span>
+            <span class="tag tag-sub" id="q-apartado"></span>
+          </div>
+          <button class="star-btn" id="btn-star" type="button" aria-label="Marcar pregunta como favorita" title="Guardar en marcadas">☆</button>
+        </div>
+
+        <h2 class="q-text" id="q-text"></h2>
+
+        <div class="options-list" id="q-options" role="group" aria-label="Opciones de respuesta"></div>
+
+        <div class="q-feedback" id="q-feedback" hidden></div>
+
+        <div class="q-nav">
+          <button class="btn btn-secondary" id="btn-prev" type="button">← Anterior</button>
+          <span class="kbd-hint">Atajos: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> · <kbd>←</kbd> <kbd>→</kbd></span>
+          <div class="q-nav-right">
+            <button class="btn btn-primary" id="btn-next" type="button">Siguiente →</button>
+            <button class="btn btn-success" id="btn-finish" type="button">Finalizar y ver gráficos</button>
+          </div>
+        </div>
+      </article>
+
+      <div class="card map-card">
+        <div class="card-head">
+          <h3>Mapa de preguntas</h3>
+          <span class="muted small" id="answered-count">0 respondidas</span>
+        </div>
+        <div class="question-map" id="question-map"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: RESULTADOS Y GRÁFICOS DE UN TEST -->
+    <section id="view-results" class="view">
+      <div class="card result-banner-bar" id="res-history-banner" hidden>
+        <span id="res-history-label">Viendo gráficos guardados de un test anterior</span>
+        <button class="btn btn-secondary btn-sm" id="btn-back-to-stats" type="button">← Volver al historial</button>
+      </div>
+
+      <div class="card result-hero">
+        <div class="result-donut-wrap">
+          <div id="chart-res-donut"></div>
+          <span class="result-badge" id="res-badge">—</span>
+        </div>
+        <div class="result-summary">
+          <h2 id="res-title">Resumen del test</h2>
+          <p class="muted" id="res-subtitle"></p>
+          <div class="result-stats">
+            <div class="mini-stat ok"><b id="res-ok">0</b><span>Aciertos</span></div>
+            <div class="mini-stat ko"><b id="res-ko">0</b><span>Fallos</span></div>
+            <div class="mini-stat blank"><b id="res-blank">0</b><span>En blanco</span></div>
+            <div class="mini-stat"><b id="res-time">00:00</b><span>Tiempo</span></div>
+          </div>
+          <div class="result-actions no-print">
+            <button class="btn btn-primary" id="btn-retry-wrong" type="button" hidden>Repetir fallos de este test</button>
+            <button class="btn btn-secondary" id="btn-new-same" type="button">Nuevo test igual</button>
+            <button class="btn btn-secondary" id="btn-print-results" type="button">Imprimir / PDF</button>
+            <button class="btn btn-ghost" id="btn-open-stats" type="button">Ver historial y evolución</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid-2">
+        <div class="card">
+          <h3>Resultados por tema (aciertos, fallos y en blanco)</h3>
+          <div id="chart-res-stacked" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <h3>Porcentaje de acierto por tema</h3>
+          <div id="chart-res-accuracy" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tabla detallada por tema</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="res-topic-table">
+            <thead>
+              <tr>
+                <th>Tema</th>
+                <th>Total</th>
+                <th>Aciertos</th>
+                <th>Fallos</th>
+                <th>En blanco</th>
+                <th>% Acierto</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print" id="res-review-card">
+        <div class="card-head">
+          <h3>Revisión de preguntas</h3>
+          <div class="filter-pills" id="res-filter-pills">
+            <button class="chip active" data-filter="all" type="button">Todas</button>
+            <button class="chip" data-filter="wrong" type="button">Fallos</button>
+            <button class="chip" data-filter="correct" type="button">Aciertos</button>
+            <button class="chip" data-filter="blank" type="button">En blanco</button>
+          </div>
+        </div>
+        <div id="res-review-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 5: BANCO COMPLETO -->
+    <section id="view-bank" class="view">
+      <div class="card">
+        <div class="bank-controls">
+          <input id="bank-search" type="search" placeholder="Buscar en enunciado, apartado u opciones..." aria-label="Buscar preguntas" />
+          <select id="bank-topic" aria-label="Filtrar por tema">
+            <option value="all">Todos los temas</option>
+          </select>
+          <select id="bank-flag" aria-label="Filtrar por estado">
+            <option value="all">Todas</option>
+            <option value="wrong">Solo falladas</option>
+            <option value="starred">Solo marcadas</option>
+          </select>
+          <label class="check-line compact">
+            <input type="checkbox" id="bank-show-answers" checked />
+            <span>Mostrar ✓ OK</span>
+          </label>
+        </div>
+        <p class="muted small" id="bank-count"></p>
+      </div>
+      <div id="bank-list" class="bank-list"></div>
+    </section>
+
+    <!-- VISTA 6: PROGRESO E HISTORIAL DE GRÁFICOS -->
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Progreso global y gráficos por test</h2>
+            <p class="muted small">Consulta tus resultados acumulados por tema, la evolución test a test y abre los gráficos de cada test que hayas hecho.</p>
+          </div>
+          <div class="inline-actions no-print">
+            <button class="btn btn-secondary btn-sm" id="btn-export-progress" type="button">Exportar JSON</button>
+            <label class="btn btn-secondary btn-sm file-label">
+              Importar JSON
+              <input type="file" id="input-import-progress" accept="application/json" hidden />
+            </label>
+            <button class="btn btn-ghost btn-sm danger" id="btn-reset-stats" type="button">Reiniciar todo</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip wide-kpis">
+          <div class="kpi"><span class="kpi-val" id="st-tests">0</span><span class="kpi-lbl">Tests hechos</span></div>
+          <div class="kpi"><span class="kpi-val" id="st-answered">0</span><span class="kpi-lbl">Respuestas</span></div>
+          <div class="kpi"><span class="kpi-val" id="st-acc">—</span><span class="kpi-lbl">Precisión global</span></div>
+          <div class="kpi"><span class="kpi-val" id="st-last5">—</span><span class="kpi-lbl">Media últ. 5</span></div>
+        </div>
+      </div>
+
+      <div class="charts-grid-2">
+        <div class="card">
+          <h3>Acumulado por tema (aciertos y fallos)</h3>
+          <div id="chart-global-stacked" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <h3>Precisión acumulada por tema (%)</h3>
+          <div id="chart-global-accuracy" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Evolución en cada test</h3>
+            <p class="muted small">Haz clic en cualquier punto del gráfico para abrir los gráficos completos por tema de ese test.</p>
+          </div>
+          <select id="evo-topic-filter" class="select-sm" aria-label="Filtrar evolución por tema">
+            <option value="all">Nota global del test</option>
+          </select>
+        </div>
+        <div id="chart-evolution" class="chart-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Historial de tests realizados</h3>
+            <p class="muted small">Cada test guarda su desglose y gráficos individuales por tema.</p>
+          </div>
+          <select id="hist-kind-filter" class="select-sm" aria-label="Filtrar historial por tipo">
+            <option value="all">Todos los tipos</option>
+            <option value="by-topic">Por tema</option>
+            <option value="combine">Combinados</option>
+            <option value="full-bank">Todo el banco</option>
+            <option value="wrong">Repaso de fallos</option>
+          </select>
+        </div>
+        <div id="stats-history" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer no-print">
+    <div class="container">
+      <span>Banco extraído de los PDFs Temas I–VII (423 preguntas). Todo tu progreso, fallos y gráficos se guardan en local en tu navegador.</span>
+    </div>
+  </footer>
+
+  <script src="data/preguntas.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

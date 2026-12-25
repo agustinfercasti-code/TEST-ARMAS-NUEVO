@@ -1,0 +1,10 @@
+{
+  "name": "Test de Armas — Temas I al VII",
+  "short_name": "Test Armas",
+  "description": "Test por tema, combinando temas, 423 preguntas juntas, banco de fallos y gráficos por tema en cada test.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1e293b",
+  "lang": "es"
+}
